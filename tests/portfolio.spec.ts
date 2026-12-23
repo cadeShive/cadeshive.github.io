@@ -210,9 +210,9 @@ test.describe("static fallback", () => {
 		await expect(page.locator("#motion")).toBeHidden();
 		await expect(page.locator("a.download")).toHaveAttribute(
 			"href",
-			"/portfolio-resume.pdf",
+			"/Cade-Shiveley-Resume.pdf",
 		);
-		const pdf = await page.request.get("/portfolio-resume.pdf");
+		const pdf = await page.request.get("/Cade-Shiveley-Resume.pdf");
 		expect(pdf.status()).toBe(200);
 		expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
 	});
