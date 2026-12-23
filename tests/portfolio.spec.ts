@@ -227,7 +227,7 @@ test("missing route returns a useful 404", async ({ page }) => {
 	await expect(page).toHaveURL("/");
 });
 
-test("Spill sample and project labels", async ({ page, hasTouch }) => {
+test("Project labels and résumé links", async ({ page, hasTouch }) => {
 	await page.goto("/");
 	await page.locator("#motion").click();
 	const node = page.locator('.node[href="#evaluation"]').first();
@@ -239,10 +239,14 @@ test("Spill sample and project labels", async ({ page, hasTouch }) => {
 	await node.focus();
 	await expect(node.locator("span")).toHaveText("AI coding agent evaluation");
 	await expect(node.locator("span")).toBeVisible();
-	await expect(page.locator(".qa-result")).toBeVisible();
-	await page.getByText("Frontend engineer", { exact: true }).click();
-	await expect(page.locator(".ui-result")).toBeVisible();
-	await expect(page.locator(".qa-result")).toBeHidden();
+	await expect(page.locator("#spill input")).toHaveCount(0);
+	const view = page.locator("#about a");
+	await expect(view).toHaveAttribute("target", "_blank");
+	await expect(view).toHaveAttribute("href", "/Cade-Shiveley-Resume.pdf");
+	await expect(page.locator("a.download")).toHaveAttribute(
+		"download",
+		"Cade-Shiveley-Resume.pdf",
+	);
 });
 
 test("idle project nodes travel in subpixel steps without jumps", async ({

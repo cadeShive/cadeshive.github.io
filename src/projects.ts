@@ -21,45 +21,45 @@ export const projects = [
 			"Tailored application",
 		],
 		story: [
-			"I built Spill to match job requirements to experience a student has already recorded. It tailors résumés and cover letters while preserving the original résumé layout. Students can track applications and compare offers by pay, benefits and living costs.",
+			"Students often rewrite the same experience for every job application. I built Spill so they can enter it once. The AI highlights relevant work for each job while keeping the original résumé layout. Students can also track applications and compare offers by pay, benefits and living costs.",
 		],
 		stack: "Next.js · TypeScript · Docker",
 	},
 	{
 		id: "evaluation",
 		title: "AI coding agent evaluation",
-		context: "Developer tooling",
+		context: "Software development",
 		skills: ["AI agents", "Blind review"],
-		diagram: ["One specification", "Two solutions", "Blind review"],
-		question: "How do you compare coding agents fairly?",
+		diagram: ["One task", "Two answers", "Blind review"],
+		question: "Which AI assistant solved the problem better?",
 		story: [
-			"I built a test harness that checks competing solutions against the same requirements. Anonymous review alongside build and test results helped me choose which changes to keep from each solution.",
+			"I gave two AI coding assistants the same task and built a tool to test both answers against the same requirements. I also had the code reviewed without revealing which assistant wrote it. That helped me decide which parts of each answer to keep.",
 		],
 		stack: "Automated tests · Blind review",
 	},
 	{
 		id: "validation",
 		title: "Broadcast schedule validation",
-		context: "Regression testing",
+		context: "Broadcast engineering",
 		skills: ["Python", "Regression tests"],
 		diagram: ["Sample schedule", "Compare start times", "5 min shift"],
-		question: "Which differences actually matter?",
+		question: "Did the schedule change, or just the file?",
 		story: [
-			"I built a Python comparison tool that filters out irrelevant differences. It isolates meaningful changes between schedules so engineers can review them during regression testing.",
+			"Two files can look different even when the same shows air at the same times. I built a tool that ignores those harmless differences and flags changes like a show starting late. Engineers can review the changes instead of comparing entire files by hand.",
 		],
 		stack: "Python · XML",
 	},
 	{
 		id: "transfer",
-		title: "File-transfer status prototype",
+		title: "Tracking file transfers",
 		context: "Local prototype",
 		skills: ["Status view", "Prototyping", "User interface"],
 		diagram: ["Queued", "In progress", "Complete"],
-		question: "How can operators follow a transfer?",
+		question: "Has the file arrived yet?",
 		story: [
-			"I built a status view to help operators see where a file transfer stands. Built and validated as a local prototype.",
+			"I built and tested a local prototype that shows whether a file is waiting, moving or already delivered. It gives operators a way to check progress at a glance.",
 		],
-		stack: "Local prototyping",
+		stack: "Interface design · Software testing",
 	},
 	{
 		id: "automation",
@@ -69,7 +69,7 @@ export const projects = [
 		diagram: ["Check eligibility", "Run or skip", "Verify result"],
 		question: "When should automation skip a machine?",
 		story: [
-			"I added checks to determine whether a task applies before running it. The automation skips ineligible devices, and tests cover both paths.",
+			"Not every device needs the same update. I added a check that decides whether to run a task or skip it, then tested both cases to make sure the right devices were left alone.",
 		],
 		stack: "Workflow automation · Testing",
 	},
@@ -79,9 +79,9 @@ export const projects = [
 		context: "Colorado School of Mines",
 		skills: ["OpenCV", "3D reconstruction"],
 		diagram: ["Calibrate cameras", "Match two views", "Reconstruct in 3D"],
-		question: "How do two flat images describe a three-dimensional scene?",
+		question: "How can two photos reveal depth?",
 		story: [
-			"I calibrated cameras with OpenCV and matched points across two images to reconstruct a scene in 3D.",
+			"I matched the same points in photos taken from two angles. By measuring how far those points appeared to shift, I could estimate their depth and recreate the scene in 3D.",
 		],
 		stack: "OpenCV · Camera geometry",
 	},
@@ -91,17 +91,17 @@ export const additional = [
 	{
 		id: "digest",
 		title: "Quarterly digest",
-		text: "I built a Python digest that catches up quietly after a missed run.",
+		text: "I built a Python app that summarizes work activity each quarter. If the laptop is asleep at the scheduled time, the app catches up when it wakes.",
 	},
 	{
 		id: "help",
 		title: "AI help desk assistant · Ulteig",
-		text: "I built a Copilot Studio assistant that turns support requests into tickets.",
+		text: "I led project meetings, coordinated with vendors and built a Copilot Studio assistant that turns support requests into tickets.",
 	},
 	{
 		id: "wifi",
 		title: "WiFi troubleshooting · Capstone prototype",
-		text: "I helped assess and scope an AI assistant for WiFi troubleshooting.",
+		text: "I helped decide which WiFi problems an AI assistant could guide someone through at home.",
 	},
 	{
 		id: "hri",
@@ -110,13 +110,13 @@ export const additional = [
 	},
 	{
 		id: "productivity",
-		title: "Developer productivity automation",
-		text: "I automated setup checks and collected Git changes for review.",
+		title: "Preparing code for review",
+		text: "I wrote scripts that check the project setup and gather code changes so reviewers can see what changed.",
 	},
 	{
 		id: "documentation",
-		title: "Technical documentation & workflows",
-		text: "I wrote operator guides and acceptance criteria for proposed changes.",
+		title: "Guides for operators and developers",
+		text: "I wrote step-by-step guides for operators and used OpenSpec to spell out how developers could check that a change worked.",
 	},
 ] as const satisfies readonly { id: string; title: string; text: string }[];
 
@@ -128,23 +128,36 @@ export const skills = [
 		[
 			["TypeScript & Next.js", "spill"],
 			["Python", "digest"],
+			["JavaScript", null],
+			["OpenSpec development", "documentation"],
 		],
 	],
 	[
-		"AI",
+		"AI & intelligent systems",
 		[
-			["Agent evaluation", "evaluation"],
-			["AI integration", "spill"],
+			["Agentic coding", "evaluation"],
+			["AI agent evaluation", "evaluation"],
+			["LLM integration", "spill"],
+			["Copilot Studio", "help"],
 		],
 	],
 	[
 		"DevOps",
 		[
-			["Automation", "automation"],
+			["CI/CD", null],
 			["Docker", "spill"],
+			["Git & GitHub", "productivity"],
+			["Infrastructure automation", "automation"],
 		],
 	],
-	["Interfaces", [["Prototyping", "transfer"]]],
+	[
+		"Data & interfaces",
+		[
+			["SQL", null],
+			["PostgreSQL", null],
+			["Interface prototyping", "transfer"],
+		],
+	],
 	[
 		"Robotics & vision",
 		[
@@ -152,15 +165,27 @@ export const skills = [
 			["Human–robot interaction", "hri"],
 		],
 	],
-	["Testing", [["Regression testing", "validation"]]],
 	[
-		"Collaboration",
+		"Testing",
 		[
-			["Technical writing", "documentation"],
+			["Regression testing", "validation"],
 			["Code review", "productivity"],
+		],
+	],
+	[
+		"Leadership & collaboration",
+		[
+			["Leadership", "help"],
+			["Project management", "help"],
+			["Technical writing", "documentation"],
+			["Public speaking", null],
+			["Stakeholder engagement", null],
+			["Cross-functional collaboration", null],
+			["Communication", null],
+			["Problem solving", null],
 		],
 	],
 ] as const satisfies readonly (readonly [
 	string,
-	readonly (readonly [string, ProjectId])[],
+	readonly (readonly [string, ProjectId | null])[],
 ])[];

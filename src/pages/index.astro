@@ -22,7 +22,7 @@ import { projects, additional, skills } from "../projects";
       <div class="intro">
         <h1>Cade Shiveley</h1>
         <p class="focus">Software Engineering · AI · DevOps</p>
-        <p class="lead">I build intelligent systems, automate infrastructure, and turn complex engineering problems into practical software.</p>
+        <p class="lead">I build software that helps people spot mistakes, automate routine work and check whether AI got the answer right.</p>
         <p class="education">Computer Science — Robotics &amp; Intelligent Systems<br/>Colorado School of Mines · May 2027</p>
         <a class="download" href="/Cade-Shiveley-Resume.pdf" download="Cade-Shiveley-Resume.pdf">Download résumé ↓</a>
       </div>
@@ -33,11 +33,11 @@ import { projects, additional, skills } from "../projects";
             <a class="node" draggable="false" href={'#'+project.id} aria-label={skill+' — open '+project.title}><span>{project.title}</span></a>
           ))}
         </div>
-        <div class="controls"><span>Drag anywhere to rotate</span><button id="motion" type="button" hidden>Pause motion</button></div>
+        <div class="controls"><span id="gesture-hint">Drag anywhere to rotate</span><button id="motion" type="button" hidden>Pause motion</button></div>
       </div>
     </section>
     <section id="work">
-      <div><h2>Selected work</h2><p class="skills">From an independent career platform to tools for broadcast engineers.</p></div>
+      <div><h2>Selected work</h2><p class="skills">Projects for students, software developers and broadcast engineers.</p></div>
       <div>
         {projects.map((project,i) => (
           <details class="project" id={project.id} open={i===0}>
@@ -45,17 +45,8 @@ import { projects, additional, skills } from "../projects";
             <p class="context">{project.context}</p>
             <h3>{project.question}</h3>
             <figure>
-              <figcaption>{project.id === "spill" ? "Résumé tailoring · interactive example" : project.diagram.join(" → ")}</figcaption>
+              <figcaption>{project.diagram.join(" → ")}</figcaption>
               <Diagram id={project.id} />
-              {project.id === "spill" && <fieldset class="sample">
-                <legend>Try Spill’s matching concept · fictional data</legend>
-                <p>Experience: Built a Python test suite and a TypeScript dashboard.</p>
-                <input type="radio" id="qa-role" name="role" checked /><label for="qa-role">Test engineer</label>
-                <input type="radio" id="ui-role" name="role" /><label for="ui-role">Frontend engineer</label>
-                <div class="results" aria-live="polite"><p class="qa-result">Résumé preview: Built a Python test suite.</p>
-                <p class="ui-result">Résumé preview: Developed a dashboard in TypeScript.</p></div>
-                <small>Recreated example with preset text, not live AI.</small>
-              </fieldset>}
             </figure>
             {project.story.map(paragraph=><p>{paragraph}</p>)}
             <p class="stack">{project.stack}</p>
@@ -76,14 +67,14 @@ import { projects, additional, skills } from "../projects";
       <h3>Comcast Technology Solutions</h3>
       Contracted DevOps Engineer 1
       <p class="date">October 2026 – Present</p>
-      <p>Software development and testing for operations teams.</p>
+      <p>I build tools that show operations teams which tasks are still running and which are done. When we change the software, I write tests to make sure people can still rely on what they see.</p>
       <h3>Comcast Technology Solutions</h3>
       DevOps Engineering Intern — Broadcast Engineering
       <p class="date">June 2026 – August 2026</p>
-      <p>Developer tooling, automation and regression testing.</p>
+      <p>I worked with broadcast engineers to automate repetitive tasks and catch unexpected schedule changes. I also compared AI coding assistants and presented my findings to engineering leads.</p>
       <h3>Ulteig</h3>IT Intern
       <p class="date">May 2025 – April 2026</p>
-      <p>IT support and AI adoption presentations for colleagues.</p>
+      <p>I built an AI assistant that turns a request for IT help into a support ticket. I led project meetings, coordinated with vendors and helped colleagues learn to use AI tools in their daily work.</p>
     </div></section>
     <section id="skills">
       <h2>Technical skills</h2>
@@ -91,16 +82,16 @@ import { projects, additional, skills } from "../projects";
         {skills.map(([group,links])=>(
           <div>
             <dt>{group}</dt>
-            <dd>{links.map(([label,id])=><a href={'#'+id}>{label}</a>)}</dd>
+            <dd>{links.map(([label,id])=>id ? <a href={'#'+id}>{label}</a> : <span>{label}</span>)}</dd>
           </div>
         ))}
       </dl>
     </section>
     <section id="about"><h2>About</h2><div>
-      <p>I am pursuing a B.S. in Computer Science with a focus in Robotics and Intelligent Systems at Colorado School of Mines, with an expected graduation in May 2027.</p>
-      <p>My primary interest is artificial intelligence, particularly the work of developing promising prototypes into systems people can trust. I enjoy solving complex problems, such as identifying when an agent fails, understanding why and making its work verifiable.</p>
-      <p>I approach development as a continuous learning process: building, testing rigorously and applying what I learn to improve each iteration.</p>
-      <a href="/Cade-Shiveley-Resume.pdf">View résumé (PDF)</a>
+      <p>I’m studying Computer Science at Colorado School of Mines, with a focus on Robotics and Intelligent Systems. I expect to graduate in May 2027.</p>
+      <p>What interests me most about AI is what happens when a convincing answer is wrong. If an AI assistant writes code that looks right, how do I know it actually solved the problem?</p>
+      <p>That question shapes how I build software. I like to turn a mistake into a test I can run again, so the next time I change something, I know what to check.</p>
+      <a href="/Cade-Shiveley-Resume.pdf" target="_blank" rel="noopener noreferrer">View résumé (PDF)</a>
     </div></section>
   </main>
   <footer id="contact"><h2>Contact</h2><a href="mailto:cadeshiveley@gmail.com">cadeshiveley@gmail.com</a><a href="https://www.linkedin.com/in/cade-shiveley/">LinkedIn ↗</a><a href="https://github.com/cadeShive">GitHub ↗</a></footer>

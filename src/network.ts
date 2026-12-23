@@ -216,6 +216,34 @@ function mountNetwork(
 	const { points, edges } = constellation(links.length);
 	const anchors = points.slice(0, links.length);
 	const targets = anchors.map(() => ({ screen: { x: 0, y: 0 } }));
+	const hint = document.getElementById("gesture-hint");
+	const coarse = matchMedia("(pointer: coarse), (hover: none)");
+	function setInput(touch: boolean) {
+		const input = touch ? "touch" : "mouse";
+		if (brain.dataset.input === input) return;
+		brain.dataset.input = input;
+		if (hint)
+			hint.textContent = touch
+				? "Swipe ↔ to rotate. Tap a dot for work."
+				: "Drag anywhere to rotate";
+	}
+	function detectInput() {
+		setInput(coarse.matches && navigator.maxTouchPoints > 0);
+	}
+	brain.toggleAttribute("data-touch-capable", navigator.maxTouchPoints > 0);
+	detectInput();
+	coarse.addEventListener("change", detectInput);
+	function usePointer(event: PointerEvent) {
+		if (
+			(!drag || event.pointerId === drag.id) &&
+			event.isPrimary &&
+			event.pointerType
+		)
+			setInput(event.pointerType === "touch");
+	}
+	brain.addEventListener("pointerdown", usePointer, true);
+	brain.addEventListener("pointerenter", usePointer);
+	brain.addEventListener("pointermove", usePointer);
 	const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 	let reduceMotion = reduced.matches;
 	let width = 0,
@@ -229,6 +257,8 @@ function mountNetwork(
 		null;
 	let suppressClick = false;
 	let finger: number | null = null;
+	let touchScrolling = false;
+	let gestureId = 0;
 	let tapLink: HTMLAnchorElement | null = null;
 	function nearestLink(x: number, y: number) {
 		let best = 30,
@@ -404,16 +434,34 @@ function mountNetwork(
 		if (suppressClick) event.preventDefault();
 	});
 	brain.addEventListener("dragstart", (event) => event.preventDefault());
+	// Once the gesture belongs to scrolling or zooming, never reinterpret
+	// later sideways movement as rotation, even if it ends over a link.
+	function yieldToTouchNavigation() {
+		touchScrolling = true;
+		tapLink = null;
+		spinX = spinY = 0;
+		pointer = null;
+	}
+	window.addEventListener(
+		"pointerdown",
+		(event) => {
+			if (finger !== null && event.pointerType === "touch" && !event.isPrimary)
+				yieldToTouchNavigation();
+		},
+		true,
+	);
 	brain.addEventListener("pointerdown", (event) => {
 		if (!event.isPrimary) {
 			tapLink = null;
 			return;
 		}
-		if (event.button !== 0) return;
+		if (event.button !== 0 || (drag && drag.id !== event.pointerId)) return;
+		gestureId++;
 		suppressClick = false;
 		tapLink = null;
 		if (event.pointerType === "touch") {
 			const rect = brain.getBoundingClientRect();
+			touchScrolling = false;
 			finger = event.pointerId;
 			const hit =
 				event.target instanceof Element
@@ -433,7 +481,10 @@ function mountNetwork(
 		};
 	});
 	brain.addEventListener("pointermove", (event) => {
-		if (!event.isPrimary || (finger !== null && finger !== event.pointerId))
+		if (
+			!event.isPrimary ||
+			(finger !== null && (touchScrolling || finger !== event.pointerId))
+		)
 			return;
 		const rect = brain.getBoundingClientRect();
 		pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
@@ -443,8 +494,10 @@ function mountNetwork(
 			if (!drag.moved) {
 				if (Math.hypot(dx, dy) < (event.pointerType === "touch" ? 9 : 6))
 					return;
-				if (event.pointerType === "touch" && Math.abs(dy) > 1.25 * Math.abs(dx))
+				if (event.pointerType === "touch" && Math.abs(dy) >= Math.abs(dx)) {
+					yieldToTouchNavigation();
 					return;
+				}
 				brain.setPointerCapture(event.pointerId);
 				drag.moved = true;
 			}
@@ -472,18 +525,21 @@ function mountNetwork(
 		const touch = finger === event.pointerId;
 		const selected =
 			touch &&
+			!touchScrolling &&
 			!drag.moved &&
 			event.type === "pointerup" &&
 			Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 9
 				? tapLink
 				: null;
 		finger = null;
+		touchScrolling = false;
 		tapLink = selected;
+		const releasedId = gestureId;
 		// A mobile browser can suppress the compatibility click after a swipe.
 		// Let a native click consume the tap first, otherwise activate it once.
 		if (selected)
 			requestAnimationFrame(() => {
-				if (tapLink === selected && !drag) {
+				if (releasedId === gestureId && tapLink === selected && !drag) {
 					tapLink = null;
 					selected.click();
 				}
