@@ -119,18 +119,25 @@ function constellation(count: number) {
 	const order = [...anchors, ...points.filter((p) => !anchors.includes(p))];
 	const connected = new Set<number>();
 	for (const [i, p] of order.entries()) {
-		if (p.fade < 0.34) continue;
-		const near = order
+		// Sparse outer points can fall beyond the usual linking radius.
+		// Give project nodes multiple paths so rotation can't hide their only link.
+		const minimum = i < count ? 3 : 1;
+		const candidates = order
 			.map((q, j) => ({ j, d: distance(p, q) }))
-			.filter(({ j, d }) => j !== i && d < 0.27)
+			.filter(({ j }) => j !== i);
+		const local = candidates.filter(({ d }) => d < 0.27);
+		const limit = i < count ? 8 : p.fade < 0.34 ? 1 : 5;
+		const near = (local.length < minimum ? candidates : local)
 			.sort((a, b) => a.d - b.d)
-			.slice(0, i < count ? 8 : 5);
+			.slice(0, local.length < minimum ? minimum : limit);
 		for (const { j, d } of near) {
 			const pair = Math.min(i, j) * order.length + Math.max(i, j);
 			if (connected.has(pair)) continue;
 			connected.add(pair);
 			const q = order[j];
-			edges.push([p, q, (0.54 - d * 1.35) * Math.min(p.fade, q.fade)]);
+			const opacity =
+				Math.max(0.28, 0.54 - d * 1.35) * Math.min(p.fade, q.fade);
+			edges.push([p, q, i < count ? Math.max(0.32, opacity) : opacity]);
 		}
 	}
 	return { points: order, edges };
