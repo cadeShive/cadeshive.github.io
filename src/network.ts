@@ -250,7 +250,7 @@ function mountNetwork(
 		const rotating = yaw !== previousYaw || tilt !== previousTilt;
 		const layout = rotating || scale !== previousScale;
 		const direct = !!drag || Math.abs(spinX) + Math.abs(spinY) > 0.0001;
-		const smooth = elapsed > 0 && scale === previousScale;
+		const smooth = moving() && elapsed > 0 && scale === previousScale;
 		previousYaw = yaw;
 		previousTilt = tilt;
 		previousScale = scale;
@@ -393,6 +393,9 @@ function mountNetwork(
 		if (moving()) requestDraw();
 	}
 
+	brain.addEventListener("mousedown", (event) => {
+		if (suppressClick) event.preventDefault();
+	});
 	brain.addEventListener("dragstart", (event) => event.preventDefault());
 	brain.addEventListener("pointerdown", (event) => {
 		if (!event.isPrimary) {
@@ -405,10 +408,12 @@ function mountNetwork(
 		if (event.pointerType === "touch") {
 			const rect = brain.getBoundingClientRect();
 			finger = event.pointerId;
-			tapLink = nearestLink(
-				event.clientX - rect.left,
-				event.clientY - rect.top,
-			);
+			const hit =
+				event.target instanceof Element
+					? event.target.closest<HTMLAnchorElement>("a.node")
+					: null;
+			tapLink =
+				hit ?? nearestLink(event.clientX - rect.left, event.clientY - rect.top);
 			brain.setPointerCapture(event.pointerId);
 		}
 		spinX = spinY = 0;
@@ -456,6 +461,7 @@ function mountNetwork(
 	});
 	function release(event: PointerEvent) {
 		if (!drag || event.pointerId !== drag.id) return;
+		if (drag.moved && !moving()) draw();
 		const touch = finger === event.pointerId;
 		const selected =
 			touch &&
@@ -466,6 +472,15 @@ function mountNetwork(
 				: null;
 		finger = null;
 		tapLink = selected;
+		// A mobile browser can suppress the compatibility click after a swipe.
+		// Let a native click consume the tap first, otherwise activate it once.
+		if (selected)
+			requestAnimationFrame(() => {
+				if (tapLink === selected && !drag) {
+					tapLink = null;
+					selected.click();
+				}
+			});
 		suppressClick = drag.moved || touch;
 		if (
 			!moving() ||
