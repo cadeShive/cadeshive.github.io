@@ -138,7 +138,7 @@ function constellation(count: number) {
 
 // Relax projected hit boxes, not the underlying model. Edge endpoints follow
 // the adjusted centers so the visible links stay attached while rotating.
-function separate(anchors: Particle[], width: number, height: number) {
+function separate(anchors: { screen: Point }[], width: number, height: number) {
 	for (let pass = 0; pass < 48; pass++) {
 		let changed = false;
 		for (const [i, { screen: a }] of anchors.entries()) {
@@ -208,6 +208,7 @@ function mountNetwork(
 	const links = Array.from(brain.querySelectorAll<HTMLAnchorElement>("a.node"));
 	const { points, edges } = constellation(links.length);
 	const anchors = points.slice(0, links.length);
+	const targets = anchors.map(() => ({ screen: { x: 0, y: 0 } }));
 	const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 	let reduceMotion = reduced.matches;
 	let width = 0,
@@ -220,6 +221,20 @@ function mountNetwork(
 	let drag: (Point & { id: number; moved: boolean; time: number }) | null =
 		null;
 	let suppressClick = false;
+	let finger: number | null = null;
+	let tapLink: HTMLAnchorElement | null = null;
+	function nearestLink(x: number, y: number) {
+		let best = 30,
+			link: HTMLAnchorElement | null = null;
+		for (const [i, { screen }] of anchors.entries()) {
+			const distance = Math.hypot(x - screen.x, y - screen.y);
+			if (distance < best) {
+				best = distance;
+				link = links[i];
+			}
+		}
+		return link;
+	}
 	let paused = false,
 		visible = false;
 	let frame = 0,
@@ -230,13 +245,12 @@ function mountNetwork(
 	let previousYaw = NaN,
 		previousTilt = NaN,
 		previousScale = 0;
-	function draw() {
+	function draw(elapsed = 0) {
 		const scale = Math.min(width, height) / 2;
 		const rotating = yaw !== previousYaw || tilt !== previousTilt;
 		const layout = rotating || scale !== previousScale;
-		const smooth =
-			scale === previousScale &&
-			Math.abs(yaw - previousYaw) + Math.abs(tilt - previousTilt) < 0.01;
+		const direct = !!drag || Math.abs(spinX) + Math.abs(spinY) > 0.0001;
+		const smooth = elapsed > 0 && scale === previousScale;
 		previousYaw = yaw;
 		previousTilt = tilt;
 		previousScale = scale;
@@ -251,8 +265,8 @@ function mountNetwork(
 		const halfWidth = width / 2 - 26;
 		const halfHeight = height / 2 - 26;
 		const focal = Math.min(halfWidth, halfHeight * 1.36) * 1.14;
-		for (const [index, p] of points.entries()) {
-			if (layout) {
+		if (layout) {
+			for (const [index, p] of points.entries()) {
 				const depth = p.z * cos - p.x * sin;
 				p.zoom = 5 / (5 - depth * flat - p.y * up);
 				const dx = (p.x * cos + p.z * sin) * p.zoom * focal;
@@ -267,12 +281,35 @@ function mountNetwork(
 						: 1;
 				const x = width / 2 + dx * factor;
 				const y = height / 2 + dy * factor;
-				// Start slow rotations from the last relaxed layout. Otherwise two
-				// almost coincident links can swap sides in a single frame.
-				const blend = smooth && index < anchors.length && !drag ? 0.16 : 1;
-				p.screen.x += (x - p.screen.x) * blend;
-				p.screen.y += (y - p.screen.y) * blend;
+				// Keep collision corrections separate from the rendered trajectory.
+				const target = targets[index]?.screen ?? p.screen;
+				const blend =
+					smooth && !direct && index < anchors.length
+						? 1 - Math.exp(-elapsed / 150)
+						: 1;
+				target.x += (x - target.x) * blend;
+				target.y += (y - target.y) * blend;
 			}
+
+			separate(targets, width, height);
+			for (const [i, { screen }] of anchors.entries()) {
+				const dx = targets[i].screen.x - screen.x,
+					dy = targets[i].screen.y - screen.y;
+				// A new collision axis must not teleport a link or its canvas endpoint.
+				const rate =
+					direct && smooth
+						? 1 - Math.exp(-elapsed / 27)
+						: smooth
+							? Math.min(
+									1 - Math.exp(-elapsed / 65),
+									(elapsed * 0.035) / Math.max(0.001, Math.hypot(dx, dy)),
+								)
+							: 1;
+				screen.x += dx * rate;
+				screen.y += dy * rate;
+			}
+		}
+		for (const p of points) {
 			const near = pointer
 				? 1 - Math.hypot(pointer.x - p.screen.x, pointer.y - p.screen.y) / 94
 				: 0;
@@ -289,13 +326,9 @@ function mountNetwork(
 			p.light = Math.max(0, near, wave * 0.55);
 		}
 		if (layout) {
-			separate(anchors, width, height);
 			for (const [i, link] of links.entries()) {
 				const { x, y } = anchors[i].screen;
-				const left = `${Math.round(x)}px`,
-					top = `${Math.round(y)}px`;
-				if (link.style.left !== left) link.style.left = left;
-				if (link.style.top !== top) link.style.top = top;
+				link.style.transform = `translate3d(${x - 22}px, ${y - 22}px, 0)`;
 				link.classList.toggle("edge-top", y < 110);
 				link.classList.toggle("edge-left", x < 115);
 				link.classList.toggle("edge-right", width - x < 115);
@@ -341,7 +374,7 @@ function mountNetwork(
 		frame = 0;
 		if (!visible || document.hidden) return;
 		const elapsed = Math.min(64, now - last);
-		if (elapsed >= 32 || drag || !moving()) {
+		if (elapsed >= 15 || drag || !moving()) {
 			last = now;
 			if (moving()) {
 				time += elapsed / 1000;
@@ -355,15 +388,29 @@ function mountNetwork(
 					spinY *= Math.exp(-elapsed / 330);
 				}
 			}
-			draw();
+			draw(elapsed);
 		}
 		if (moving()) requestDraw();
 	}
 
 	brain.addEventListener("dragstart", (event) => event.preventDefault());
 	brain.addEventListener("pointerdown", (event) => {
-		if (!event.isPrimary || event.button !== 0) return;
+		if (!event.isPrimary) {
+			tapLink = null;
+			return;
+		}
+		if (event.button !== 0) return;
 		suppressClick = false;
+		tapLink = null;
+		if (event.pointerType === "touch") {
+			const rect = brain.getBoundingClientRect();
+			finger = event.pointerId;
+			tapLink = nearestLink(
+				event.clientX - rect.left,
+				event.clientY - rect.top,
+			);
+			brain.setPointerCapture(event.pointerId);
+		}
 		spinX = spinY = 0;
 		drag = {
 			id: event.pointerId,
@@ -374,20 +421,23 @@ function mountNetwork(
 		};
 	});
 	brain.addEventListener("pointermove", (event) => {
-		if (!event.isPrimary) return;
+		if (!event.isPrimary || (finger !== null && finger !== event.pointerId))
+			return;
 		const rect = brain.getBoundingClientRect();
 		pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
 		if (drag && event.pointerId === drag.id) {
 			const dx = event.clientX - drag.x,
 				dy = event.clientY - drag.y;
 			if (!drag.moved) {
-				if (Math.hypot(dx, dy) < 6) return;
-				if (event.pointerType === "touch" && Math.abs(dy) > Math.abs(dx))
+				if (Math.hypot(dx, dy) < (event.pointerType === "touch" ? 9 : 6))
+					return;
+				if (event.pointerType === "touch" && Math.abs(dy) > 1.25 * Math.abs(dx))
 					return;
 				brain.setPointerCapture(event.pointerId);
 				drag.moved = true;
 			}
-			const factor = Math.PI / Math.max(240, width);
+			const factor =
+				Math.PI / Math.max(event.pointerType === "touch" ? 425 : 240, width);
 			const dt = Math.max(12, event.timeStamp - drag.time);
 			yaw += dx * factor;
 			tilt -= dy * factor;
@@ -395,8 +445,9 @@ function mountNetwork(
 				factor / dt,
 				0.0035 / Math.max(1, Math.hypot(dx, dy)),
 			);
-			spinX = dx * speed;
-			spinY = -dy * speed;
+			const weight = 1 - Math.exp(-dt / 35);
+			spinX += (dx * speed - spinX) * weight;
+			spinY += (-dy * speed - spinY) * weight;
 			drag.x = event.clientX;
 			drag.y = event.clientY;
 			drag.time = event.timeStamp;
@@ -405,7 +456,17 @@ function mountNetwork(
 	});
 	function release(event: PointerEvent) {
 		if (!drag || event.pointerId !== drag.id) return;
-		suppressClick = drag.moved;
+		const touch = finger === event.pointerId;
+		const selected =
+			touch &&
+			!drag.moved &&
+			event.type === "pointerup" &&
+			Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 9
+				? tapLink
+				: null;
+		finger = null;
+		tapLink = selected;
+		suppressClick = drag.moved || touch;
 		if (
 			!moving() ||
 			event.type !== "pointerup" ||
@@ -413,6 +474,7 @@ function mountNetwork(
 		)
 			spinX = spinY = 0;
 		drag = null;
+
 		if (event.pointerType !== "mouse") pointer = null;
 		requestDraw();
 	}
@@ -428,6 +490,9 @@ function mountNetwork(
 			if (suppressClick && event.detail) {
 				event.preventDefault();
 				event.stopImmediatePropagation();
+				const link = tapLink;
+				tapLink = null;
+				link?.click();
 			}
 		},
 		true,

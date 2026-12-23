@@ -156,8 +156,8 @@ test("drag rotates without activating a link; pause and resume", async ({
 	const motion = page.locator("#motion");
 	const node = page.locator(".brain a.node").first();
 	await expect(node).toBeVisible();
-	const position = () => node.evaluate((el) => [el.style.left, el.style.top]);
-	await expect.poll(position).not.toEqual(["", ""]);
+	const position = () => node.evaluate((el) => el.style.transform);
+	await expect.poll(position).not.toEqual("");
 	const initial = await position();
 	await expect.poll(position).not.toEqual(initial);
 	await motion.click();
@@ -243,4 +243,31 @@ test("Spill sample and project labels", async ({ page, hasTouch }) => {
 	await page.getByText("Frontend engineer", { exact: true }).click();
 	await expect(page.locator(".ui-result")).toBeVisible();
 	await expect(page.locator(".qa-result")).toBeHidden();
+});
+
+test("idle project nodes travel in subpixel steps without jumps", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await page.locator(".node").first().waitFor();
+	const result = await page.evaluate(async () => {
+		const nodes = Array.from(document.querySelectorAll(".node"));
+		const positions = () => nodes.map((n) => n.getBoundingClientRect());
+		let previous = positions(),
+			max = 0,
+			fractional = false;
+		for (let frame = 0; frame < 50; frame++) {
+			await new Promise(requestAnimationFrame);
+			const next = positions();
+			next.forEach((r, i) => {
+				const step = Math.hypot(r.x - previous[i].x, r.y - previous[i].y);
+				max = Math.max(max, step);
+				if (step > 0 && step < 0.9) fractional = true;
+			});
+			previous = next;
+		}
+		return { max, fractional };
+	});
+	expect(result.fractional).toBe(true);
+	expect(result.max).toBeLessThan(2.4);
 });

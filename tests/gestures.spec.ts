@@ -58,3 +58,31 @@ test("hero size is independent of project content", async ({ page }) => {
 	await expect(page.locator("#work details.project figure svg")).toHaveCount(6);
 	await expect(page.locator("#trace")).toHaveCount(0);
 });
+
+test("touch can grab a project, drag away and then tap a nearby dot", async ({
+	page,
+	hasTouch,
+}) => {
+	test.skip(!hasTouch);
+	await page.goto("/");
+	await page.locator("#motion").click();
+	const map = page.locator(".brain");
+	await map.evaluate((el) => el.scrollIntoView({ block: "center" }));
+	const node = map.locator(".node").first();
+	const start = await node.boundingBox();
+	if (!start) throw Error("Missing node");
+	const session = await page.context().newCDPSession(page);
+	for (let i = 0; i < 9; i++)
+		await session.send("Input.dispatchTouchEvent", {
+			type: i ? "touchMove" : "touchStart",
+			touchPoints: [{ x: start.x + 22 + i * 9, y: start.y + 22 - i * 3 }],
+		});
+	await session.send("Input.dispatchTouchEvent", {
+		type: "touchEnd",
+		touchPoints: [],
+	});
+	await expect.poll(() => node.boundingBox()).not.toEqual(start);
+	await expect(page).toHaveURL("/");
+	await node.tap();
+	await expect(page.locator("#spill > summary")).toBeFocused();
+});

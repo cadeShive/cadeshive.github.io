@@ -148,6 +148,9 @@ p {
 	width: 100%;
 	aspect-ratio: 1.38;
 	touch-action: pan-y pinch-zoom;
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	-webkit-tap-highlight-color: transparent;
 	user-select: none;
 	cursor: grab;
 }
@@ -163,7 +166,9 @@ canvas {
 }
 .node {
 	position: absolute;
-	transform: translate(-50%, -50%);
+	top: 0;
+	left: 0;
+	will-change: transform;
 	width: 44px;
 	height: 44px;
 	display: grid;
@@ -504,4 +509,14 @@ footer {
 	border-left: 2px solid var(--accent);
 	padding-left: 12px;
 	color: white;
+}
+
+@media (pointer: coarse) {
+	.node:before {
+		width: 13px;
+		height: 13px;
+	}
+	.brain:active {
+		background: radial-gradient(ellipse, #adbaff09, transparent 70%);
+	}
 }
