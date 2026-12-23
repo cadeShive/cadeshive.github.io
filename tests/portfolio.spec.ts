@@ -104,7 +104,10 @@ test("skill groups link to evidence and reopen the same fragment", async ({
 	const hash = await link.getAttribute("href");
 	await link.click();
 	const summary = page.locator(`${hash} > summary`);
-	await summary.press("Enter");
+	// Wait for hashchange to reveal the panel before trying to close it.
+	// Locator.press would focus it early and race the pending navigation.
+	await expect(summary).toBeFocused();
+	await page.keyboard.press("Enter");
 	await expect(page.locator(`${hash}`)).toHaveJSProperty("open", false);
 	await link.press("Enter");
 	await expect(summary).toBeFocused();
