@@ -1,0 +1,129 @@
+---
+import "../styles.css";
+import Diagram from "../components/Diagram.astro";
+import { projects, additional, skills } from "../projects";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <title>Cade Shiveley — Software Engineering, AI & DevOps</title>
+  <meta name="description" content="Cade Shiveley’s software engineering portfolio: AI career tools, platform development and automation. Colorado School of Mines, class of 2027." />
+  <link rel="canonical" href={Astro.site} />
+</head>
+<body>
+  <a class="skip" href="#work">Skip to selected work</a>
+  <header><b>CS</b><nav><a href="#work">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#contact">Contact ↗</a></nav></header>
+  <main>
+    <section class="hero">
+      <div class="intro">
+        <h1>Cade Shiveley</h1>
+        <p class="focus">Software Engineering · AI · DevOps</p>
+        <p class="lead">I build intelligent systems, automate infrastructure, and turn complex engineering problems into practical software.</p>
+        <p class="education">Computer Science — Robotics &amp; Intelligent Systems<br/>Colorado School of Mines · May 2027</p>
+        <a class="download" href="/portfolio-resume.pdf" download="Cade-Shiveley-Resume.pdf">Download résumé ↓</a>
+      </div>
+      <div class="map" hidden>
+        <div class="brain" role="group" aria-label="Skills linked to projects">
+          <canvas aria-hidden="true"></canvas>
+          {projects.map(project => project.skills.map(skill =>
+            <a class="node" draggable="false" href={'#'+project.id} aria-label={skill+' — open '+project.title}><span>{project.title}</span></a>
+          ))}
+        </div>
+        <div class="controls"><span>Drag to rotate</span><button id="motion" type="button" hidden>Pause motion</button></div>
+      </div>
+    </section>
+    <section id="work">
+      <div><h2>Selected work</h2><p class="skills">From an independent career platform to tools for broadcast engineers.</p></div>
+      <div>
+        {projects.map((project,i) => (
+          <details class="project" id={project.id} open={i===0}>
+            <summary><small>0{i+1}</small>{project.title}</summary>
+            <p class="context">{project.context}</p>
+            <h3>{project.question}</h3>
+            <figure>
+              <figcaption>{project.id === "spill" ? "Résumé tailoring · interactive example" : project.diagram.join(" → ")}</figcaption>
+              <Diagram id={project.id} />
+              {project.id === "spill" && <fieldset class="sample">
+                <legend>Try Spill’s matching concept · fictional data</legend>
+                <p>Experience: Built a Python test suite and a TypeScript dashboard.</p>
+                <input type="radio" id="qa-role" name="role" checked /><label for="qa-role">Test engineer</label>
+                <input type="radio" id="ui-role" name="role" /><label for="ui-role">Frontend engineer</label>
+                <div class="results" aria-live="polite"><p class="qa-result">Résumé preview: Built a Python test suite.</p>
+                <p class="ui-result">Résumé preview: Developed a dashboard in TypeScript.</p></div>
+                <small>Recreated example with preset text, not live AI.</small>
+              </fieldset>}
+            </figure>
+            {project.story.map(paragraph=><p>{paragraph}</p>)}
+            <p class="stack">{project.stack}</p>
+          </details>
+        ))}
+        <details id="more">
+          <summary>Additional projects</summary>
+          {additional.map(item => (
+            <details class="extra" id={item.id}>
+              <summary>{item.title}</summary>
+              <p>{item.text}</p>
+            </details>
+          ))}
+        </details>
+      </div>
+    </section>
+    <section id="experience"><h2>Experience</h2><div>
+      <h3>Comcast Technology Solutions</h3>
+      Contracted DevOps Engineer 1
+      <p class="date">October 2026 – Present</p>
+      <p>Software development and testing for operations teams.</p>
+      <h3>Comcast Technology Solutions</h3>
+      DevOps Engineering Intern — Broadcast Engineering
+      <p class="date">June 2026 – August 2026</p>
+      <p>Developer tooling, automation and regression testing.</p>
+      <h3>Ulteig</h3>IT Intern
+      <p class="date">May 2025 – April 2026</p>
+      <p>IT support and AI adoption presentations for colleagues.</p>
+    </div></section>
+    <section id="skills">
+      <h2>Technical skills</h2>
+      <dl>
+        {skills.map(([group,links])=>(
+          <div>
+            <dt>{group}</dt>
+            <dd>{links.map(([label,id])=><a href={'#'+id}>{label}</a>)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+    <section id="about"><h2>About</h2><div>
+      <p>I am pursuing a B.S. in Computer Science with a focus in Robotics and Intelligent Systems at Colorado School of Mines, with an expected graduation in May 2027.</p>
+      <p>My primary interest is artificial intelligence, particularly the work of developing promising prototypes into systems people can trust. I enjoy solving complex problems, such as identifying when an agent fails, understanding why and making its work verifiable.</p>
+      <p>I approach development as a continuous learning process: building, testing rigorously and applying what I learn to improve each iteration.</p>
+      <a href="/portfolio-resume.pdf">View résumé (PDF)</a>
+    </div></section>
+  </main>
+  <footer id="contact"><h2>Contact</h2><a href="mailto:cadeshiveley@gmail.com">cadeshiveley@gmail.com</a><a href="https://www.linkedin.com/in/cade-shiveley/">LinkedIn ↗</a><a href="https://github.com/cadeShive">GitHub ↗</a></footer>
+  <script>
+    import "../network";
+    function reveal(hash: string) {
+      const panel = document.getElementById(hash.slice(1));
+      if (!(panel instanceof HTMLDetailsElement)) return;
+      for (let current: HTMLDetailsElement | null = panel; current; current = current.parentElement?.closest("details") ?? null) {
+        current.open = true;
+      }
+      panel.scrollIntoView();
+      panel.querySelector<HTMLElement>(":scope > summary")?.focus({preventScroll:true});
+    }
+    window.addEventListener("hashchange",()=>reveal(location.hash));
+    document.addEventListener("click",event=>{
+      if(event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link=event.target instanceof Element && event.target.closest("a");
+      if(link && link.hash===location.hash && link.hash && document.getElementById(link.hash.slice(1)) instanceof HTMLDetailsElement) {
+        event.preventDefault();
+        reveal(link.hash);
+      }
+    });
+    reveal(location.hash);
+  </script>
+</body></html>

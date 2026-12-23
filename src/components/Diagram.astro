@@ -1,0 +1,48 @@
+---
+import type { projects } from "../projects";
+interface Props { id: (typeof projects)[number]["id"] }
+const { id } = Astro.props;
+---
+<svg class="diagram" viewBox="0 0 450 110" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  {id === "evaluation" && <>
+    <path d="M42 55H92C126 55 118 23 150 23H305C340 23 327 55 362 55H404 M92 55C126 55 118 87 150 87H305C340 87 327 55 362 55" />
+    <circle cx="42" cy="55" r="8" class="lit" />
+    {[23,87].map((y,i)=><g><circle cx="224" cy={y} r="19"/><text x="220" y={y+5}>{i?"B":"A"}</text></g>)}
+    <circle cx="404" cy="55" r="19"/><path d="m395 55 6 6 12-13"/>
+  </>}
+  {id === "spill" && <>
+    <path d="M19 10H92V100H19ZM33 28H62M33 46H78M33 58H69M33 79H78M92 55H170M280 55H357"/>
+    <rect x="170" y="20" width="110" height="70" rx="5"/>
+    {[38,55,72].map((y,i)=><g><path d={`M185 ${y}l4 4 7-9M205 ${y}h${48-i*8}`}/></g>)}
+    <path d="M357 10H430V100H357ZM371 28H400M371 46H416M371 58H407M371 79H416"/>
+    <path d="M371 46H416M371 58H407" stroke-width="5"/>
+  </>}
+  {id === "transfer" && <>
+    <path d="M55 46H395" stroke-dasharray="5 5"/>
+    {["Queued","In progress","Complete"].map((label,i)=><g>
+      <circle cx={55+170*i} cy="46" r="11" class={i===1?"lit":""}/>
+      <text x={55+170*i} y="87" text-anchor="middle">{label}</text>
+    </g>)}
+  </>}
+  {id === "automation" && <>
+    {[20,55,90].map(y=><g><rect x="12" y={y-13} width="88" height="26" rx="3"/><circle cx="27" cy={y} r="3"/><path d={`M42 ${y}h45M100 ${y}H135L190 55`}/></g>)}
+    <path d="M190 55L225 20L260 55L225 90ZM260 55H310L353 23H410M310 55L353 87H410"/>
+    <path d="M406 21L414 29L428 13M407 84H427" stroke-width="3"/>
+  </>}
+  {id === "vision" && <>
+    <path d="M12 15H88V77H12ZM106 34H182V96H106ZM25 60L54 30L75 60ZM118 81L141 49L170 81Z"/>
+    <path d="M54 30L245 55M141 49L245 55L363 13M245 55L363 94" stroke-dasharray="4 5"/>
+    <circle cx="245" cy="55" r="6" class="lit"/>
+    <path d="M363 13L410 36V72L363 94L316 72V36ZM316 36L363 58L410 36M363 58V94"/>
+  </>}
+  {id === "validation" && <>
+    {["Reference","Candidate"].map((label,i)=><g>
+      <text x="4" y={35+i*46}>{label}</text>
+      <path d={i?"M111 76H430":"M111 30H430"} stroke-opacity=".35"/>
+      <rect x="120" y={14+i*46} width="106" height="32" rx="4"/>
+      <text x="133" y={35+i*46}>09:00 News</text>
+      <rect x={236+i*24} y={14+i*46} width="152" height="32" rx="4" stroke-dasharray={i?"4 3":"none"}/>
+      <text x={248+i*24} y={35+i*46}>{i?"09:35 Weather":"09:30 Weather"}</text>
+    </g>)}
+  </>}
+</svg>

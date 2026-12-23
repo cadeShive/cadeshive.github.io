@@ -1,0 +1,28 @@
+{
+  "name": "cadeshive.github.io",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "packageManager": "npm@11.19.1",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "biome lint src/network.ts src/projects.ts tests astro.config.mjs playwright.config.ts",
+    "format:check": "biome format src/network.ts src/projects.ts src/styles.css tests astro.config.mjs playwright.config.ts",
+    "verify": "npm run format:check && npm run lint && npm run check && npm run build",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "astro": "7.5.3",
+    "typescript": "6.0.3"
+  }
+}
